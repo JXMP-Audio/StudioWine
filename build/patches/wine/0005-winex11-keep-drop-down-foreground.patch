@@ -1,0 +1,46 @@
+diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
+index 0263b65..f0565dd 100644
+--- a/dlls/winex11.drv/window.c
++++ b/dlls/winex11.drv/window.c
+@@ -2151,6 +2151,18 @@ static UINT window_update_client_config( struct x11drv_win_data *data )
+     return flags;
+ }
+ 
++/* Whether `hwnd' is a drop-down: a borderless tool popup such as a picker or a
++ * list that opens over its window.  Wine activates it, but it takes no focus
++ * from the window manager (WM_HINTS input is false), so the window manager
++ * reports some other window as the active one while it is open. */
++static BOOL is_drop_down( HWND hwnd )
++{
++    DWORD style = NtUserGetWindowLongW( hwnd, GWL_STYLE );
++    DWORD ex_style = NtUserGetWindowLongW( hwnd, GWL_EXSTYLE );
++
++    return (style & WS_POPUP) && !(style & (WS_CAPTION | WS_THICKFRAME)) && (ex_style & WS_EX_TOOLWINDOW);
++}
++
+ /***********************************************************************
+  *      GetWindowStateUpdates   (X11DRV.@)
+  */
+@@ -2176,6 +2188,22 @@ BOOL X11DRV_GetWindowStateUpdates( HWND hwnd, UINT *state_cmd, UINT *swp_flags,
+     {
+         *foreground = hwnd_from_window( thread_data->display, thread_data->current_state.net_active_window );
+         if (*foreground == old_foreground) *foreground = 0;
++
++        /* A window manager that moves the focus with the pointer (Hyprland, sway,
++         * i3, ...) activates the window under it as soon as the mouse moves over
++         * a drop-down, which it cannot focus.  On Windows nothing but a click
++         * activates another window while a drop-down is the active one, and a
++         * click on one of ours activates that through our own mouse handling
++         * anyway; taking the window manager's choice here deactivated the
++         * drop-down, and Cubase 15 closed its instrument picker at the first
++         * mouse movement.  Switching to another application is unaffected: the
++         * window manager's choice is then none of ours. */
++        if (*foreground && old_foreground && is_drop_down( old_foreground ))
++        {
++            TRACE( "keeping drop-down %p in the foreground, window manager activated %p\n",
++                   old_foreground, *foreground );
++            *foreground = 0;
++        }
+     }
+ 
+     if ((data = get_win_data( hwnd )))

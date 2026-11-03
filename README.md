@@ -131,8 +131,30 @@ plug-in's state, for instance right after loading it.
 dragged: it draws them into a layered overlay window whose DirectComposition content was
 blitted into a window X never maps, so the dragged events vanished until they were dropped;
 the patch delivers those frames with `UpdateLayeredWindow` like Wine's other layered paths.
+`0004-uxtheme-getthemecolor-sys-colour-fallback.patch`: Cubase tints its menu icons with the
+text colour of the theme class `ItemsView`, which Wine's themes lack, and ignores the error —
+the icons came out in whatever colour the uninitialised value held (green, brown, … on a GPU,
+near black in software rendering). `GetThemeColor` now leaves the system colour in its output
+when it fails.
+`0005-winex11-keep-drop-down-foreground.patch`: Cubase's instrument picker (*Add Track →
+Instrument*) is a borderless tool popup that Wine activates but that takes no focus from the
+window manager. A window manager that moves the focus with the pointer — Hyprland, sway, i3,
+any X window manager with focus-follows-mouse — then activates the window under the mouse as
+soon as it moves, the fork adopted that as the new foreground, and Cubase closed the picker.
+While such a drop-down is the foreground window, a window manager activation of another of
+the program's own windows is now ignored; a click still activates through Wine's own mouse
+handling, and switching to another application is unaffected.
 
-## Verified (2026-10-19, 2026-10-20)
+## Verified (2026-10-19, 2026-10-20, 2026-11-03)
+
+2026-11-03, Cubase LE 15.0.40 on a copy of a real environment (Xvfb, and Xwayland on an AMD GPU):
+the pencil draws the part while it is dragged (with a compositor; patch 0003); the track
+context menu icons are black on every start instead of a random colour (0004); the instrument
+picker stays open when the window manager hands the focus to the project window, as Hyprland
+does on hover, and still closes on a click into it (0005, simulated with `_NET_ACTIVE_WINDOW`,
+`WM_TAKE_FOCUS` and `XSetInputFocus` under Openbox); a sign-in link launched through
+`g_app_info_launch_uris` (as Firefox does) and through the OpenURI portal reaches the running
+Activation Manager.
 
 | Check | Result |
 |---|---|

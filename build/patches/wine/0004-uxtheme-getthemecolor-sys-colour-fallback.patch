@@ -1,0 +1,21 @@
+diff --git a/dlls/uxtheme/property.c b/dlls/uxtheme/property.c
+index 188f138..d02841b 100644
+--- a/dlls/uxtheme/property.c
++++ b/dlls/uxtheme/property.c
+@@ -60,6 +60,16 @@ HRESULT WINAPI GetThemeColor(HTHEME hTheme, int iPartId, int iStateId,
+     PTHEME_PROPERTY tp;
+ 
+     TRACE("(%d, %d, %d)\n", iPartId, iStateId, iPropId);
++
++    /* On Windows a theme is always active and every class an application asks
++     * for exists, so some never check the result: Cubase 15 tints its menu icons
++     * with the TMT_TEXTCOLOR of "ItemsView", which Wine's themes lack, and drew
++     * them in whatever the uninitialised COLORREF held, a different colour on
++     * every start.  Leave the system colour in place of a theme colour when
++     * there is none. */
++    if (pColor)
++        *pColor = GetSysColor(iPropId == TMT_FILLCOLOR ? COLOR_WINDOW : COLOR_WINDOWTEXT);
++
+     if(!hTheme)
+         return E_HANDLE;
+ 

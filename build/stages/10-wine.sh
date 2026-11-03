@@ -41,6 +41,7 @@ make install DESTDIR="$OUT" >/dev/null
 # Wine Mono, found by Wine in share/wine/mono at wineboot time.
 mkdir -p "$OUT/share/wine/mono"
 MSI=/src/out/.cache/dl/wine-mono-$WINE_MONO_VERSION-x86.msi
+mkdir -p "$(dirname "$MSI")"
 [ -f "$MSI" ] || curl -fsSL -o "$MSI" "$WINE_MONO_URL"
 echo "$WINE_MONO_SHA256  $MSI" | sha256sum -c -
 cp "$MSI" "$OUT/share/wine/mono/"

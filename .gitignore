@@ -4,3 +4,4 @@ AppDir/
 target/
 .superpowers/
 *.AppImage
+/CLAUDE.md
