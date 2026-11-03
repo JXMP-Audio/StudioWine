@@ -19,7 +19,7 @@ It bundles:
   AppImage.
 - A small launcher (Rust + egui).
 
-Nothing proprietary is shipped. The Microsoft WebView2 runtime and the Steinberg Download
+Nothing proprietary is shipped (see [Licences and trademarks](#licences-and-trademarks)). The Microsoft WebView2 runtime and the Steinberg Download
 Assistant are downloaded from Microsoft and Steinberg during setup.
 
 ## Requirements
@@ -194,3 +194,32 @@ Activation Manager.
    switch to *genuine*.
 
 Report anything that differs, with `~/.local/share/studiowine/logs/studiowine.log`.
+
+## Licences and trademarks
+
+StudioWine is an independent project. It is not affiliated with, endorsed or supported by
+Steinberg Media Technologies GmbH, Yamaha Corporation or Microsoft Corporation. Cubase,
+Nuendo, Steinberg and VST are trademarks of Steinberg Media Technologies GmbH; Windows,
+WebView2, Segoe and Microsoft Sans Serif are trademarks of Microsoft Corporation. They are
+named here only to say which software StudioWine runs and which fonts it substitutes.
+
+Nothing proprietary is redistributed. The WebView2 runtime and the Steinberg Download
+Assistant are fetched from Microsoft's and Steinberg's own servers on the user's computer,
+whose licences the user accepts in their installers; Steinberg products need a licence of
+their own.
+
+What the AppImage contains and under which terms:
+
+| Part | Licence | In the AppImage |
+|---|---|---|
+| Wine (giang17/wine fork + `build/patches/wine/`) | LGPL 2.1 or later | `wine/share/licenses/wine/` (`SOURCE.txt` names commit and patches) |
+| WineASIO (+ patch) | LGPL 2.1 | `wine/share/licenses/wineasio/` |
+| Wine Mono | MIT and others | inside `wine/share/wine/mono/*.msi` |
+| PowerShell shim (from the Wine fork) | LGPL 2.1 or later | `shim/LICENSE` |
+| Libraries from Ubuntu 22.04 (gnutls, nettle, gmp, freetype, …) | various, see files | `usr/share/licenses/<package>/`, `SOURCES.txt` |
+| Fonts (Selawik, Liberation, DejaVu, Noto, Bravura, Petaluma) | OFL 1.1 and others | `fonts/licenses/` (`RENAMED.txt` lists the renamed copies) |
+| Launcher crates | MIT, Apache-2.0, MPL-2.0 (option-ext), … | `usr/share/licenses/launcher-crates/` |
+
+The fonts registered as "Segoe UI" and "Microsoft Sans Serif" are renamed copies of Selawik
+and Liberation Sans, not Microsoft's fonts; only their names are changed, as the OFL permits
+for fonts that do not keep the original's Reserved Font Name.

@@ -1,8 +1,8 @@
 # Cubase 15 under Wine — dependency analysis & environment plan
 
 Target: `reference/Cubase 15/` (Cubase15.exe, 135 MB, x86-64 PE, MSVC 2022 build).
-Method: import tables of all 60 PE binaries (`analysis/imports.tsv`), REA/Ghidra
-decompilation of `graphics2d.dll` (sha256 `72527318…31780c8`), extraction of
+Method: import tables of all 60 PE binaries (`analysis/imports.tsv`), analysis of
+`graphics2d.dll` for interoperability (EU Directive 2009/24/EC, Art. 6), extraction of
 `Skins/skin.srf` (`analysis/srf_extract.py`), string scans of Cubase15.exe and
 ScoringEngine.dll.
 
@@ -18,7 +18,7 @@ All UI drawing goes through `graphics2d.dll`, which contains three back-ends:
 `D2DFactory/D2DDrawDevice` (Direct2D + DirectWrite + DirectComposition),
 `GdiPlusFactoryImpl` and `GdiFactoryImpl`.
 
-D2D backend initialisation (`FUN_1800378f0`, ev_468d0162…):
+D2D backend initialisation:
 ```
 D2D1CreateFactory(MULTI_THREADED, IID_ID2D1Factory1)          // bb12d362-…
 DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, IID_IDWriteFactory) // b859ee5a-…
@@ -29,9 +29,8 @@ So text is rendered by **DirectWrite** (Wine's `dwrite.dll`), not by GDI, as lon
 as D2D comes up.
 
 ### 1.2 Font-name resolution has a hard-coded fallback  [observed]
-`FUN_1800561e0` (ev_4dc0f82f…): face name `"System"` → replaced by `"Segoe UI"`,
-then looked up in the font collection.
-`FUN_180036860` (ev_9054a02d…): for every font the skin requests, if the family
+The face name `"System"` is replaced by `"Segoe UI"`, then looked up in the font
+collection. For every font the skin requests, if the family
 lookup returns NULL it retries with **`"Segoe UI"`**; if that also fails, the font
 is silently dropped.
 
@@ -46,7 +45,7 @@ is silently dropped.
 (Helvetica Neue / Monaco / Geneva entries are the macOS variant — irrelevant.)
 
 ### 1.4 Bundled fonts are loaded privately  [observed]
-`FUN_180070120` (ev_15d56598…): enumerates `Cubase 15/Fonts/*.ttf|*.otf` and
+`graphics2d.dll` enumerates `Cubase 15/Fonts/*.ttf|*.otf` and
 calls `AddFontResourceExW(path, FR_PRIVATE /*0x10*/, 0)`. Plus a custom
 `DWFontCollectionLoader`/`DWFontFileIterator` exists for DirectWrite.
 Bundled: Steinberg Icons, Steinberg Score Icons, Steinberg Chord Symbols (+Jazz,
@@ -172,17 +171,8 @@ or the Lutris Wine runner.
 * How graphics2d chooses D2D vs GDI+ vs GDI at runtime (no config string found
   in graphics2d; selection logic is likely in Cubase15.exe — not yet traced).
 * Whether the `DWFontCollectionLoader` puts the bundled `Fonts/` into the same
-  collection that `FUN_180036860` searches (if it does, Segoe UI still has to
+  collection that the family lookup searches (if it does, Segoe UI still has to
   come from the system collection).
 * Wine dcomp coverage in your exact Wine build.
 * Exact Wine version/prefix in use — none was found on `PATH`; Bottles and
   Lutris Flatpaks are installed.
-
-## Evidence index (REA, graphics2d.dll)
-| Claim | Evidence ID |
-|---|---|
-| Font/GDI/DWrite strings, "Segoe UI" | ev_560fc696… |
-| "System"→"Segoe UI" mapping | ev_4dc0f82f… |
-| Missing family → retry "Segoe UI" | ev_9054a02d… |
-| AddFontResourceExW(FR_PRIVATE) for ttf/otf | ev_15d56598…, ev_584c2732… |
-| D2D/DWrite/WIC factory init | ev_468d0162…, ev_201fcd04…, ev_f3f5e35a… |

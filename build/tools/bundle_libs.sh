@@ -29,6 +29,19 @@ while [ ${#queue[@]} -gt 0 ]; do
     path=$(resolve "$name")
     [ -n "$path" ] || { echo "warning: $name not found in build image" >&2; continue; }
     cp -L "$path" "$DEST/$name"
+    # The library's licence, and where its source is: the build image's Ubuntu package.
+    # dpkg knows a library under /lib or /usr/lib, whichever its package installed (usrmerge).
+    # awk, not head: an early exit would SIGPIPE dpkg and fail the pipeline (pipefail).
+    real=$(readlink -f "$path")
+    pkg=$(dpkg -S "$real" "${real/#\/usr\/lib\//\/lib\/}" 2>/dev/null | awk -F: 'NR == 1 {print $1}' || true)
+    if [ -n "$pkg" ] && [ -f "/usr/share/doc/$pkg/copyright" ]; then
+        mkdir -p "$APPDIR/usr/share/licenses/$pkg"
+        cp "/usr/share/doc/$pkg/copyright" "$APPDIR/usr/share/licenses/$pkg/copyright"
+        echo "$name: Ubuntu 22.04 package $pkg $(dpkg-query -W -f='${Version}' "$pkg"), source: apt-get source $pkg" \
+            >> "$APPDIR/usr/share/licenses/SOURCES.txt"
+    else
+        echo "no licence found for $name ($path)" >&2; exit 1
+    fi
     while read -r n; do queue+=("$n"); done < <(needed "$path")
 done
 strip --strip-unneeded "$DEST"/*.so* 2>/dev/null || true

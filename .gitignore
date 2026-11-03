@@ -5,3 +5,4 @@ target/
 .superpowers/
 *.AppImage
 /CLAUDE.md
+otherlogs/

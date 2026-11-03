@@ -73,6 +73,19 @@ install -m 755 "$ASIO_SRC/build64/wineasio64.dll.so" "$OUT/lib/wine/x86_64-unix/
 mkdir -p "$OUT/share/licenses/wineasio"
 cp "$ASIO_SRC/COPYING.LIB" "$OUT/share/licenses/wineasio/"
 
+# Wine is LGPL 2.1: its licence and where its source (with our patches) comes from.
+mkdir -p "$OUT/share/licenses/wine"
+cp /src/$SRC/LICENSE /src/$SRC/COPYING.LIB /src/$SRC/AUTHORS "$OUT/share/licenses/wine/"
+{
+    echo "Wine in this AppImage is built from"
+    echo "  $WINE_REPO (branch $WINE_BRANCH), commit $WINE_COMMIT"
+    echo "with these patches applied, published with StudioWine (build/patches/wine/):"
+    for p in /src/build/patches/wine/*.patch; do echo "  $(basename "$p")"; done
+    echo
+    echo "WineASIO: $WINEASIO_REPO, commit $WINEASIO_COMMIT, with build/patches/wineasio/*.patch."
+    echo "Wine Mono $WINE_MONO_VERSION: $WINE_MONO_URL (licences are inside the package)."
+} > "$OUT/share/licenses/wine/SOURCE.txt"
+
 # Development tools and headers are not shipped.
 rm -rf "$OUT/include" "$OUT/share/man" "$OUT/share/applications"
 for t in function_grep.pl widl winebuild winecpp wineg++ winegcc winemaker wmc wrc winedump; do
