@@ -32,6 +32,10 @@ Assistant are downloaded from Microsoft and Steinberg during setup.
 
 ## Using it
 
+Install it with [JXMP Center](https://github.com/JXMP-Audio/JXMP-Center/releases/latest) (it also keeps
+StudioWine up to date and adds it to the applications menu), or download the AppImage from the
+[releases](https://github.com/JXMP-Audio/StudioWine/releases/latest) and start it:
+
 ```sh
 chmod +x StudioWine-0.2.2-x86_64.AppImage
 ./StudioWine-0.2.2-x86_64.AppImage
