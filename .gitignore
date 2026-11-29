@@ -6,3 +6,6 @@ target/
 *.AppImage
 /CLAUDE.md
 otherlogs/
+/PLAN-wine-environment.md
+/analysis/
+/docs/
