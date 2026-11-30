@@ -123,7 +123,7 @@ when it opens; under the usual 8 MB locked-memory limit every later mapping then
 PipeWire's JACK client cannot start its thread and the host (Cubase) freezes. The patch locks
 memory only when that limit is unlimited.
 `0002-msvcrt-fread-null-stream.patch` makes `fread` on a NULL stream return 0, as Windows'
-`msvcrt.dll` does: Cardinal (and other VCV Rack based plug-ins) open every entry of the patch
+`msvcrt.dll` does: Cardinal (and other VCV Rack-based plug-ins) open every entry of the patch
 folder they archive when the host saves their state, the folder itself included, and pass the
 failed open straight to `fread`; without the patch Cubase crashes as soon as it saves the
 plug-in's state, for instance right after loading it.
@@ -138,9 +138,9 @@ near black in software rendering). `GetThemeColor` now leaves the system colour 
 when it fails.
 `0005-winex11-keep-drop-down-foreground.patch`: Cubase's instrument picker (*Add Track →
 Instrument*) is a borderless tool popup that Wine activates but that takes no focus from the
-window manager. A window manager that moves the focus with the pointer — Hyprland, sway, i3,
-any X window manager with focus-follows-mouse — then activates the window under the mouse as
-soon as it moves, the fork adopted that as the new foreground, and Cubase closed the picker.
+window manager. A window manager that moves the focus with the pointer — Hyprland, Sway, i3,
+any X window manager with focus-follows-mouse — then activated the window under the mouse as
+soon as it moved, the fork adopted that as the new foreground, and Cubase closed the picker.
 While such a drop-down is the foreground window, a window manager activation of another of
 the program's own windows is now ignored; a click still activates through Wine's own mouse
 handling, and switching to another application is unaffected.
@@ -197,7 +197,7 @@ Report anything that differs, with `~/.local/share/studiowine/logs/studiowine.lo
 
 ## Licences and trademarks
 
-StudioWine is an independent project. It is not affiliated with, endorsed or supported by
+StudioWine is an independent project. It is not affiliated with, endorsed by or supported by
 Steinberg Media Technologies GmbH, Yamaha Corporation or Microsoft Corporation. Cubase,
 Nuendo, Steinberg and VST are trademarks of Steinberg Media Technologies GmbH; Windows,
 WebView2, Segoe and Microsoft Sans Serif are trademarks of Microsoft Corporation. They are
